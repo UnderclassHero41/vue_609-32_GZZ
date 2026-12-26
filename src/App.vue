@@ -1,37 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import axios from 'axios'
-import ProductList from './components/ProductList.vue'
-
-const items = ref([])
-
-const favoriteCount = computed(() => items.value.filter((item) => item.isFavorite).length)
-const cartCount = computed(() => items.value.filter((item) => item.isAdded).length)
-
-const fetchItems = async () => {
-  try {
-    const { data } = await axios.get('https://3c1cb8a24e5fb2b1.mokky.dev/items')
-    items.value = data.map((obj) => ({
-      ...obj,
-      isFavorite: false,
-      isAdded: false,
-    }))
-  } catch (e) {
-    console.log(e)
-  }
-}
-
-const handleToggleFavorite = (item) => {
-  item.isFavorite = !item.isFavorite
-}
-
-const handleToggleCart = (item) => {
-  item.isAdded = !item.isAdded
-}
-
-onMounted(async () => {
-  await fetchItems()
-})
+import VCatalog from './components/VCatalog.vue'
 </script>
 
 <template>
@@ -52,7 +20,7 @@ onMounted(async () => {
                 href="#"
                 class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition font-medium text-sm"
               >
-                <span class="relative p-2 rounded-lg bg-slate-100 text-slate-700">
+                <span class="p-2 rounded-lg bg-slate-100 text-slate-700">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -60,12 +28,6 @@ onMounted(async () => {
                       d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
                     />
                   </svg>
-                  <span
-                    v-if="favoriteCount > 0"
-                    class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center"
-                  >
-                    {{ favoriteCount }}
-                  </span>
                 </span>
                 <span class="hidden sm:inline">Избранное</span>
               </a>
@@ -94,7 +56,7 @@ onMounted(async () => {
                 href="#"
                 class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition font-medium text-sm shadow-sm shadow-indigo-200"
               >
-                <span class="relative p-1.5 rounded-lg bg-white/15">
+                <span class="p-1.5 rounded-lg bg-white/15">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -102,12 +64,6 @@ onMounted(async () => {
                       d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
                     />
                   </svg>
-                  <span
-                    v-if="cartCount > 0"
-                    class="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-amber-400 text-slate-900 text-[11px] font-bold flex items-center justify-center"
-                  >
-                    {{ cartCount }}
-                  </span>
                 </span>
                 <span class="hidden sm:inline">Корзина</span>
               </a>
@@ -117,27 +73,7 @@ onMounted(async () => {
       </div>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto px-6 py-10 flex-1">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-indigo-600">
-            Витрина электроники
-          </span>
-          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
-            Каталог
-          </h1>
-        </div>
-        <p class="text-sm text-slate-500">
-          Найдено товаров: <span class="font-semibold text-slate-800">{{ items.length }}</span>
-        </p>
-      </div>
-
-      <ProductList
-        :items="items"
-        @toggle-favorite="handleToggleFavorite"
-        @toggle-cart="handleToggleCart"
-      />
-    </main>
+    <VCatalog />
 
     <footer class="bg-white border-t border-slate-200 mt-12">
       <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
