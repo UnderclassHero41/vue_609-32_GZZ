@@ -1,11 +1,13 @@
 <script setup>
 import { onMounted, ref, computed, watch } from 'vue'
 import axios from 'axios'
-import VProduct from './VProduct.vue'
-import SearchInput from './SearchInput.vue'
-import SortSelect from './SortSelect.vue'
+import VProduct from '@/components/VProduct.vue'
+import SearchInput from '@/components/SearchInput.vue'
+import SortSelect from '@/components/SortSelect.vue'
+import ProductSkeletonLoader from '@/components/ProductSkeletonLoader.vue'
 
 const items = ref([])
+const showSkeletonLoader = ref(true)
 
 const fetchItems = async () => {
   try {
@@ -22,6 +24,7 @@ const fetchItems = async () => {
 
 onMounted(async () => {
   await fetchItems()
+  showSkeletonLoader.value = false
 })
 
 const searchQuery = ref('')
@@ -70,14 +73,6 @@ const filteredProducts = computed(() => {
 
   return result
 })
-
-const handleToggleFavorite = (item) => {
-  item.isFavorite = !item.isFavorite
-}
-
-const handleToggleCart = (item) => {
-  item.isAdded = !item.isAdded
-}
 </script>
 
 <template>
@@ -91,7 +86,7 @@ const handleToggleCart = (item) => {
           <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Каталог
           </h1>
-          <span class="text-sm text-slate-500">
+          <span v-if="!showSkeletonLoader" class="text-sm text-slate-500">
             Найдено: <b class="text-slate-800">{{ filteredProducts.length }}</b>
           </span>
         </div>
@@ -110,20 +105,20 @@ const handleToggleCart = (item) => {
     </div>
 
     <div
-      v-if="filteredProducts.length > 0"
+      v-if="showSkeletonLoader"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+    >
+      <ProductSkeletonLoader v-for="value in 8" :key="value" />
+    </div>
+
+    <div
+      v-else-if="filteredProducts.length > 0"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
     >
       <VProduct
         v-for="item in filteredProducts"
         :key="item.id"
-        :img-url="item.imageUrl"
-        :title="item.title"
-        :category="item.category"
-        :price="item.price.toLocaleString('ru-RU')"
-        :is-favorite="item.isFavorite"
-        :is-added="item.isAdded"
-        @toggle-favorite="handleToggleFavorite(item)"
-        @toggle-cart="handleToggleCart(item)"
+        :product="item"
       />
     </div>
 
